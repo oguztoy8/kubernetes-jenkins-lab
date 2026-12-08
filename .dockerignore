@@ -1,0 +1,5 @@
+node_modules
+.git
+Jenkinsfile
+npm-debug.log
+kubernetes
