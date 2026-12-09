@@ -25,6 +25,6 @@ spec:
             - containerPort: 3000
           readinessProbe:
             httpGet:
-              path: /health
+              path: /not-ready
               port: 3000
             periodSeconds: 5         # 5 sn'de bir kontrol
