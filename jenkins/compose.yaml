@@ -1,0 +1,26 @@
+services:
+  jenkins:
+    build:
+      context: .
+      dockerfile: Dockerfile.jenkins
+    image: jenkins-lab:local
+    container_name: jenkins-lab
+    ports:
+      - "8080:8080"     # Web UI
+      - "50000:50000"   # Inbound agent portu
+    group_add:
+      - "${DOCKER_GID}" # .env'den: host'taki docker grubunun GID'i
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - default         # jenkins-lab_default
+      - minikube        # Minikube API'sine (192.168.49.2:8443) erişim
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:
+
+networks:
+  minikube:
+    external: true      # Compose oluşturmaz/silmez; minikube'un kendi ağı

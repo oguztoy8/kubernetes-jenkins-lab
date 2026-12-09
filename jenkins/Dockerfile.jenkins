@@ -1,0 +1,25 @@
+FROM jenkins/jenkins:lts-jdk21
+
+USER root
+
+# Docker'ın resmi reposundan SADECE CLI (daemon değil). Daemon host'ta zaten var.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates curl && \
+    install -m 0755 -d /etc/apt/keyrings && \
+    curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc && \
+    chmod a+r /etc/apt/keyrings/docker.asc && \
+    . /etc/os-release && \
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian ${VERSION_CODENAME} stable" \
+      > /etc/apt/sources.list.d/docker.list && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends docker-ce-cli docker-buildx-plugin docker-compose-plugin && \
+    rm -rf /var/lib/apt/lists/*
+
+# kubectl: cluster sürümüyle uyumlu (v1.37.x), sabit sürüm + checksum doğrulaması.
+ARG KUBECTL_VERSION=v1.37.3
+RUN ARCH=$(dpkg --print-architecture) && \
+    curl -fsSLo /usr/local/bin/kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl" && \
+    echo "$(curl -fsSL https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl.sha256)  /usr/local/bin/kubectl" | sha256sum -c - && \
+    chmod 0755 /usr/local/bin/kubectl
+
+USER jenkins
