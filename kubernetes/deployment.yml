@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jenkins-demo-app
+  namespace: devops-egitim
+spec:
+  replicas: 3                  # 3 uygulama Pod'u
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1              # Güncelleme sırasında en fazla 1 ek Pod (toplam en fazla 4)
+      maxUnavailable: 0        # Hazır Pod sayısı hiçbir an 3'ün altına düşmez
+  selector:
+    matchLabels:
+      app: jenkins-demo-app    # Bu Deployment hangi Pod'ları yönetir?
+  template:                    # Pod kalıbı
+    metadata:
+      labels:
+        app: jenkins-demo-app  # selector ile AYNI olmak zorunda
+    spec:
+      containers:
+        - name: jenkins-demo-app
+          image: IMAGE_PLACEHOLDER   # Jenkins, sed ile gerçek image'la değiştirecek
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            periodSeconds: 5         # 5 sn'de bir kontrol
